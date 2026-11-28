@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>局域网聊天室</title>
+  <link rel="stylesheet" href="/assets/style.css?v=6">
+</head>
+<body>
+  <main class="layout">
+    <section class="chat-panel">
+      <header class="topbar">
+        <div><h1>局域网聊天室</h1><p id="connection">正在连接…</p></div>
+        <div class="topbar-actions">
+          <div id="identity" class="identity"></div>
+          <a id="admin-link" class="admin-link" href="/admin" hidden>管理聊天记录</a>
+        </div>
+      </header>
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <form id="composer" class="composer">
+        <div id="reply-preview" class="reply-preview" hidden>
+          <div><strong id="reply-name"></strong><span id="reply-text"></span></div>
+          <button id="reply-cancel" type="button" aria-label="取消回复" title="取消回复">取消</button>
+        </div>
+        <textarea id="text" rows="1" maxlength="4000" placeholder="输入消息；点击成员可 @ 对方" autocomplete="off"></textarea>
+        <div id="upload-status" class="upload-status" hidden><span id="upload-progress"></span></div>
+        <div class="composer-actions">
+          <label class="attachment-button">发送文件<input id="image" type="file" multiple></label>
+          <button type="submit">发送</button>
+        </div>
+      </form>
+    </section>
+    <aside class="sidebar">
+      <h2>在线成员 <span id="member-count">0</span></h2>
+      <p class="hint">点击成员名称，在输入框插入 @</p>
+      <ul id="members"></ul>
+    </aside>
+  </main>
+  <dialog id="nickname-dialog" aria-labelledby="nickname-title">
+    <form id="nickname-form">
+      <h2 id="nickname-title">取个昵称加入聊天室</h2>
+      <p id="nickname-hint">昵称会显示在消息和在线成员里，只需与当前在线成员不同。可用文字、数字、下划线和连字符，最多 20 个字符。</p>
+      <label for="nickname">昵称</label>
+      <input id="nickname" name="nickname" required maxlength="20" autofocus aria-describedby="nickname-hint nickname-error">
+      <p id="nickname-error" role="alert" hidden></p>
+      <button type="submit">加入聊天室</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/assets/app.js?v=7" defer></script>
+</body>
+</html>

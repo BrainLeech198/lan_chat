@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>聊天历史管理</title>
+  <link rel="stylesheet" href="/assets/admin.css">
+</head>
+<body>
+  <main class="admin-layout">
+    <header class="admin-header">
+      <div>
+        <a class="back-link" href="/">← 返回聊天室</a>
+        <h1>聊天历史管理</h1>
+        <p>此页面只允许在运行聊天室的本机打开。</p>
+      </div>
+      <a class="button primary" href="/api/admin/export">导出完整备份 ZIP</a>
+    </header>
+    <section class="toolbar">
+      <input id="search" type="search" placeholder="搜索消息、发送者或文件名">
+      <button id="select-visible" class="button">选择当前列表</button>
+      <button id="delete-selected" class="button danger" disabled>删除所选</button>
+      <button id="clear-history" class="button danger">清空全部历史</button>
+    </section>
+    <p id="status" class="status" role="status"></p>
+    <section class="history-card">
+      <table>
+        <thead><tr><th class="check-col"></th><th>时间</th><th>发送者</th><th>内容 / 附件</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <button id="load-older" class="load-older" hidden>加载更早记录</button>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/assets/admin.js" defer></script>
+</body>
+</html>

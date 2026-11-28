@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.venv-build/
+venv/
+data/
+dist/
+build/*.spec.bak
+build/lan_chat/
+.screenshots/
+.trae/
+.idea/
+.vscode/
+*.log
