@@ -9,4 +9,4 @@ hdiutil create \
   -volname "局域网聊天室" \
   -srcfolder dist/LANChat.app \
   -ov -format UDZO \
-  "dist/LANChat-${version}-macos.dmg"
+  "dist/LANChat-${version}-macos-arm64.dmg"

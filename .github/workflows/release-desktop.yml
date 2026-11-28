@@ -4,6 +4,15 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release tag to build, such as v0.1.0
+        required: true
+        type: string
+
+env:
+  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
 
 permissions:
   contents: write
@@ -20,7 +29,7 @@ jobs:
         shell: pwsh
         run: |
           $version = python -c "from lan_chat.version import __version__; print(__version__)"
-          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "Tag must match lan_chat/version.py (v$version)" }
+          if ($env:RELEASE_TAG -ne "v$version") { throw "Tag must match lan_chat/version.py (v$version)" }
           "LAN_CHAT_VERSION=$version" >> $env:GITHUB_ENV
       - run: choco install innosetup --yes --no-progress
       - run: python -m pip install -r requirements-build.txt
@@ -42,7 +51,7 @@ jobs:
       - name: Check release version
         run: |
           version="$(python -c 'from lan_chat.version import __version__; print(__version__)')"
-          test "v$version" = "$GITHUB_REF_NAME"
+          test "v$version" = "$RELEASE_TAG"
       - run: bash build/build_linux.sh
       - uses: actions/upload-artifact@v4
         with:
@@ -50,7 +59,7 @@ jobs:
           path: dist/LANChat-*
 
   macos:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -59,7 +68,7 @@ jobs:
       - name: Check release version
         run: |
           version="$(python -c 'from lan_chat.version import __version__; print(__version__)')"
-          test "v$version" = "$GITHUB_REF_NAME"
+          test "v$version" = "$RELEASE_TAG"
       - run: bash build/build_macos.sh
       - uses: actions/upload-artifact@v4
         with:
@@ -76,5 +85,6 @@ jobs:
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.RELEASE_TAG }}
           generate_release_notes: true
           files: release-assets/*
