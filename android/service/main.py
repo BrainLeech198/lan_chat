@@ -1,7 +1,5 @@
 """Android foreground service that hosts the shared FastAPI application."""
 
-from __future__ import annotations
-
 import os
 
 
