@@ -11,7 +11,6 @@ services = lanserver:service/main.py:foreground:sticky:foregroundServiceType=con
 orientation = portrait
 fullscreen = 0
 
-[android]
 android.api = 35
 android.minapi = 26
 android.ndk = 28c
