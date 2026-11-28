@@ -1,4 +1,4 @@
-name: Build desktop releases
+name: Build cross-platform releases
 
 on:
   push:
@@ -75,8 +75,33 @@ jobs:
           name: macos-disk-image
           path: dist/*.dmg
 
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Android build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes git zip unzip openjdk-17-jdk python3-pip python3-virtualenv \
+            autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 \
+            cmake libffi-dev libssl-dev automake autopoint gettext
+          python -m pip install --user buildozer
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Check release version
+        run: |
+          version="$(python -c 'from lan_chat.version import __version__; print(__version__)')"
+          test "v$version" = "$RELEASE_TAG"
+      - run: bash android/build_apk.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: dist/*.apk
+
   publish:
-    needs: [windows, linux, macos]
+    needs: [windows, linux, macos, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

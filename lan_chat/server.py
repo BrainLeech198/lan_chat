@@ -144,6 +144,10 @@ def create_app() -> FastAPI:
     async def capabilities(request: Request) -> JSONResponse:
         return JSONResponse({"can_manage_history": is_local_admin(request)}, headers={"Cache-Control": "no-store"})
 
+    @app.get("/api/health")
+    async def health() -> dict[str, str]:
+        return {"status": "ok"}
+
     @app.get("/admin")
     async def admin_page(request: Request) -> FileResponse:
         require_local_admin(request)
