@@ -90,6 +90,11 @@ jobs:
             cmake libffi-dev libssl-dev automake autopoint gettext
           python -m pip install --user buildozer
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Select Android-compatible JDK
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          "$JAVA_HOME_17_X64/bin/java" -version
       - name: Check release version
         run: |
           version="$(python -c 'from lan_chat.version import __version__; print(__version__)')"
