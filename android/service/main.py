@@ -12,5 +12,12 @@ import uvicorn
 from lan_chat.server import create_app
 
 
-config = uvicorn.Config(create_app(), host="0.0.0.0", port=8765, log_level="warning", access_log=False)
+config = uvicorn.Config(
+    create_app(),
+    host="0.0.0.0",
+    port=8765,
+    log_level="warning",
+    access_log=False,
+    log_config=None,
+)
 uvicorn.Server(config).run()
