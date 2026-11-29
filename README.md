@@ -18,7 +18,8 @@ py -m venv .venv
 
 - Windows 本机可运行 `powershell -ExecutionPolicy Bypass -File build/build_windows.ps1`，生成 `dist/LANChat-<版本>-Setup-x64.exe`。构建需要 Python 和 Inno Setup 6。
 - Linux 和 macOS 安装包由 GitHub Actions 在推送 `v<版本号>` 标签后构建，并附加到 GitHub Release。Linux 提供 `.deb` 和 `.tar.gz`，macOS 提供 `.dmg`。
-- 唯一版本号在 `lan_chat/version.py`。发布标签必须与该版本一致，例如 `__version__ = "0.1.0"` 对应标签 `v0.1.0`。
+- 唯一版本号在 `lan_chat/version.py`。发布标签必须与该版本一致，例如 `__version__ = "0.1.1"` 对应标签 `v0.1.1`。
+- 版本递增、平台包命名和发布检查流程见[发布版本规范](docs/release-versioning.md)。
 - 桌面管理窗口启动时会检查 GitHub 最新 Release；有新版时点击提示可打开下载页。离线或仓库尚无 Release 时，聊天室照常使用。
 - 安装版把聊天记录和附件保存在操作系统的用户数据目录；源码运行时仍使用项目根目录的 `data/`。
 
