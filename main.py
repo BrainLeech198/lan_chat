@@ -214,7 +214,15 @@ class ChatController:
         if self.server_thread and self.server_thread.is_alive():
             return
         try:
-            config = uvicorn.Config(create_app(), host="0.0.0.0", port=PORT, log_level="warning", access_log=False, proxy_headers=False)
+            config = uvicorn.Config(
+                create_app(),
+                host="0.0.0.0",
+                port=PORT,
+                log_level="warning",
+                access_log=False,
+                proxy_headers=False,
+                log_config=None,
+            )
             self.server = uvicorn.Server(config)
             self.server_thread = threading.Thread(target=self.server.run, name="lan-chat-server", daemon=True)
             self.server_thread.start()
