@@ -2,6 +2,8 @@
 
 Python 桌面管理窗口启动一个局域网网页聊天室。加入设备只需用浏览器打开管理窗口显示的链接。
 
+[项目官网](https://brainleech198.github.io/lan_chat/)（由 GitHub Pages 发布）
+
 ## 启动
 
 ```powershell

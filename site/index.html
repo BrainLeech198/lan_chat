@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1724" />
+    <meta
+      name="description"
+      content="LAN Chat 是一款由你自己的电脑运行的局域网聊天室。下载 Windows、Android、Linux 或 macOS 版本，让同一网络里的设备打开浏览器聊天。"
+    />
+    <link rel="canonical" href="https://brainleech198.github.io/lan_chat/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="LAN Chat · 让同一局域网的人轻松开聊" />
+    <meta
+      property="og:description"
+      content="一台设备启动聊天室，同一局域网内的手机和电脑打开链接即可加入。图片和文件直传，聊天数据保存在主机本地。"
+    />
+    <title>LAN Chat · 让同一局域网的人轻松开聊</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="LAN Chat 首页">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>LAN <b>Chat</b></span>
+      </a>
+      <nav aria-label="主导航">
+        <a href="#features">功能</a>
+        <a href="#how-it-works">怎么加入</a>
+        <a href="#downloads">下载</a>
+        <a href="#faq">常见问题</a>
+        <a
+          class="nav-github"
+          href="https://github.com/BrainLeech198/lan_chat"
+          target="_blank"
+          rel="noreferrer"
+          >GitHub <span aria-hidden="true">↗</span></a
+        >
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow">
+              <span class="status-dot"></span> 同一局域网 · 即开即聊
+            </p>
+            <h1>让同一局域网的人<br /><em>轻松开聊。</em></h1>
+            <p class="hero-description">
+              在一台电脑或 Android
+              手机上启动聊天室，其他设备用浏览器打开链接就能加入。发消息、@成员、传原图和文件，记录留在运行服务的设备上。
+            </p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#downloads"
+                >选择平台下载 <span aria-hidden="true">↓</span></a
+              >
+              <a class="button button-quiet" href="#how-it-works"
+                >看看怎么使用</a
+              >
+            </div>
+            <ul class="hero-facts" aria-label="产品特点">
+              <li>无需注册</li>
+              <li>不走云端中转</li>
+              <li>Windows / Android / Linux / macOS</li>
+            </ul>
+          </div>
+
+          <div class="chat-preview" aria-label="聊天室界面示意">
+            <div class="preview-topbar">
+              <div class="window-dots" aria-hidden="true">
+                <i></i><i></i><i></i>
+              </div>
+              <span>客厅小群</span>
+              <span class="online-pill"><i></i> 3 人在线</span>
+            </div>
+            <div class="preview-body">
+              <div class="preview-date">今天 · 19:42</div>
+              <div class="message-row">
+                <span class="avatar avatar-lime">林</span>
+                <div class="message-stack">
+                  <span class="message-name">林同学</span>
+                  <div class="bubble bubble-light">
+                    晚饭好啦，照片发群里看看 🍜
+                  </div>
+                </div>
+              </div>
+              <div class="message-row message-row-right">
+                <div class="message-stack">
+                  <span class="message-name">阿岚 <small>你</small></span>
+                  <div class="bubble bubble-mint">
+                    收到！<b>@林同学</b> 这张拍得不错
+                  </div>
+                </div>
+                <span class="avatar avatar-blue">岚</span>
+              </div>
+              <div class="image-message">
+                <div class="food-art" aria-hidden="true">
+                  <span></span><i></i><b></b>
+                </div>
+                <div class="image-caption">
+                  <span class="image-type">图片</span
+                  ><span>IMG_2048.jpg · 原图</span><span>2.4 MB</span>
+                </div>
+              </div>
+              <div class="message-row">
+                <span class="avatar avatar-orange">周</span>
+                <div class="message-stack">
+                  <span class="message-name">周周</span>
+                  <div class="bubble bubble-light">我也来啦 🙌</div>
+                </div>
+              </div>
+            </div>
+            <div class="preview-compose">
+              <span>输入消息；点击成员可 @ 对方</span
+              ><span class="send-chip">发送</span>
+            </div>
+            <div class="preview-foot">
+              <span>由局域网中的设备提供服务</span
+              ><span class="lock-mark">● 本地连接</span>
+            </div>
+          </div>
+          <div class="hero-orbit orbit-one" aria-hidden="true"></div>
+          <div class="hero-orbit orbit-two" aria-hidden="true"></div>
+        </div>
+        <a class="scroll-cue" href="#how-it-works"><span></span> 往下了解</a>
+      </section>
+
+      <section class="intro section-wrap" id="how-it-works">
+        <div class="section-heading">
+          <p class="eyebrow eyebrow-dark">简单三步</p>
+          <h2>一台设备开房间，<br class="mobile-break" />大家用浏览器加入。</h2>
+          <p>不用注册账号，也不用把消息交给公共聊天服务器。</p>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-index">01</span>
+            <div class="step-icon icon-desktop" aria-hidden="true">
+              <i></i><b></b>
+            </div>
+            <h3>启动聊天室</h3>
+            <p>
+              在 Windows、Linux、macOS 或 Android 上打开 LAN
+              Chat，点击启动。运行它的设备就是聊天室主机。
+            </p>
+          </article>
+          <article class="step-card">
+            <span class="step-index">02</span>
+            <div class="step-icon icon-link" aria-hidden="true"><i>↗</i></div>
+            <h3>分享局域网链接</h3>
+            <p>
+              把窗口里的网址发给同一 Wi‑Fi
+              或有线网络中的成员，也可以让手机扫描二维码。
+            </p>
+          </article>
+          <article class="step-card">
+            <span class="step-index">03</span>
+            <div class="step-icon icon-chat" aria-hidden="true">
+              <i></i><b></b>
+            </div>
+            <h3>打开浏览器开聊</h3>
+            <p>
+              加入设备不用安装客户端。打开链接、设置昵称，就能查看在线成员并开始聊天。
+            </p>
+          </article>
+        </div>
+        <div class="flow-note">
+          <span class="flow-line" aria-hidden="true"></span>
+          <p>
+            主机需要保持开机并运行服务；同一 Wi‑Fi
+            下如果有访客网络隔离，设备可能无法互相连接。
+          </p>
+        </div>
+      </section>
+
+      <section class="features-section" id="features">
+        <div class="section-wrap">
+          <div class="section-heading section-heading-row">
+            <div>
+              <p class="eyebrow eyebrow-dark">把常用的聊群功能带进局域网</p>
+              <h2>聊天顺手，文件也好分享。</h2>
+            </div>
+            <p>一台设备管理服务，所有成员在自己的浏览器里聊天。</p>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card feature-wide feature-chat">
+              <div class="feature-copy">
+                <span class="feature-number">01 / CHAT</span>
+                <h3>消息、回复和 @，<br />都在熟悉的位置。</h3>
+                <p>
+                  查看在线成员、点击成员名快速
+                  @。支持引用回复、取消回复和快捷复制，聊天历史也能由主机本机管理。
+                </p>
+              </div>
+              <div class="mini-thread" aria-hidden="true">
+                <div class="mini-line">
+                  <span class="mini-avatar">林</span
+                  ><span class="mini-author">林同学</span>
+                </div>
+                <div class="mini-bubble">今晚几点开始？</div>
+                <div class="mini-line mini-line-self">
+                  <span class="mini-author">阿岚 <i>你</i></span
+                  ><span class="mini-avatar">岚</span>
+                </div>
+                <div class="mini-bubble mini-bubble-self">
+                  <small>↳ 回复 林同学</small>八点，我先发个链接 <b>@林同学</b>
+                </div>
+                <div class="mini-toolbar">复制　　回复　　更多</div>
+              </div>
+            </article>
+            <article class="feature-card feature-media">
+              <span class="feature-number">02 / FILES</span>
+              <h3>图片原样发送，<br />文件直接传。</h3>
+              <p>
+                支持剪贴板粘贴图片、多文件发送和常见图片预览。保留原始文件，不压缩、不转码。
+              </p>
+              <div class="file-preview" aria-hidden="true">
+                <span class="file-badge">PNG</span>
+                <div><b>周末照片.png</b><small>3.8 MB · 原始大小</small></div>
+                <span class="check-mark">✓</span>
+              </div>
+            </article>
+            <article class="feature-card feature-members">
+              <span class="feature-number">03 / PEOPLE</span>
+              <h3>谁在线，一眼就知道。</h3>
+              <p>
+                成员列表显示当前在线状态。每个浏览器使用自己的加入身份，不读取设备硬件标识。
+              </p>
+              <div class="member-preview" aria-hidden="true">
+                <span class="member-face face-green">林</span
+                ><span class="member-face face-blue">岚</span
+                ><span class="member-face face-amber">周</span
+                ><span class="member-caption">3 位成员在线</span>
+              </div>
+            </article>
+            <article class="feature-card feature-history">
+              <span class="feature-number">04 / LOCAL CONTROL</span>
+              <h3>历史记录由主机管理。</h3>
+              <p>
+                在主机的管理窗口搜索、导出或删除聊天记录和附件。数据随主机保存，服务停止后其他设备暂时无法连接。
+              </p>
+              <div class="history-preview" aria-hidden="true">
+                <span>聊天历史</span
+                ><span class="history-search">⌕　搜索消息</span
+                ><span class="history-lines"><i></i><i></i><i></i></span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="local-section">
+        <div class="section-wrap local-grid">
+          <div class="local-copy">
+            <p class="eyebrow">你的设备，就是聊天室主机</p>
+            <h2>消息在局域网内<br />传输并保存在主机。</h2>
+            <p>
+              LAN Chat
+              不提供云端聊天室。启动服务的设备负责保存消息和附件；其他成员通过该设备的局域网地址访问。
+            </p>
+            <a
+              href="https://github.com/BrainLeech198/lan_chat/blob/main/README.md"
+              target="_blank"
+              rel="noreferrer"
+              >查看完整说明 <span aria-hidden="true">↗</span></a
+            >
+          </div>
+          <div class="local-details">
+            <article>
+              <span class="detail-mark detail-cyan">01</span>
+              <div>
+                <h3>没有账号系统</h3>
+                <p>
+                  加入时设置显示昵称，身份凭证保存在浏览器 Cookie 中。清除
+                  Cookie 或换浏览器后，需要重新加入。
+                </p>
+              </div>
+            </article>
+            <article>
+              <span class="detail-mark detail-gold">02</span>
+              <div>
+                <h3>只用于可信任的网络</h3>
+                <p>
+                  当前没有入群密码或端到端加密。能访问链接的设备都可能加入，请勿在不可信任的网络开放服务。
+                </p>
+              </div>
+            </article>
+            <article>
+              <span class="detail-mark detail-violet">03</span>
+              <div>
+                <h3>主机离线，聊天室就暂停</h3>
+                <p>
+                  保持主机和 LAN Chat 运行。访客 Wi‑Fi
+                  隔离、防火墙或路由器设置也可能阻止设备互通。
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="downloads-section section-wrap" id="downloads">
+        <div class="section-heading section-heading-row">
+          <div>
+            <p class="eyebrow eyebrow-dark">选择运行聊天室的设备</p>
+            <h2>下载 LAN Chat</h2>
+            <p>加入聊天室的手机和电脑只需要现代浏览器，无需另外安装。</p>
+          </div>
+          <div class="release-chip">
+            <span class="release-dot"></span><span>最新发布</span
+            ><b id="latest-version">v0.1.1</b>
+          </div>
+        </div>
+        <div class="downloads-grid">
+          <article class="download-card download-featured">
+            <div class="platform-icon platform-windows" aria-hidden="true">
+              <i></i><i></i><i></i><i></i>
+            </div>
+            <div>
+              <p class="platform-label">WINDOWS</p>
+              <h3>Windows 10 / 11</h3>
+              <p class="platform-meta">64 位 · 安装包</p>
+            </div>
+            <a
+              class="download-link"
+              data-asset="windows"
+              href="https://github.com/BrainLeech198/lan_chat/releases/latest"
+              >下载 Windows 版 <span aria-hidden="true">↓</span></a
+            >
+            <p class="download-footnote">安装后从开始菜单启动</p>
+          </article>
+          <article class="download-card">
+            <div class="platform-icon platform-android" aria-hidden="true">
+              <i></i><b></b>
+            </div>
+            <div>
+              <p class="platform-label">ANDROID</p>
+              <h3>Android 8 以上</h3>
+              <p class="platform-meta">ARM64 · APK 侧载</p>
+            </div>
+            <a
+              class="download-link download-link-outline"
+              data-asset="android"
+              href="https://github.com/BrainLeech198/lan_chat/releases/latest"
+              >下载 Android APK <span aria-hidden="true">↓</span></a
+            >
+            <p class="download-footnote">APK 当前为调试签名包</p>
+          </article>
+          <article class="download-card">
+            <div class="platform-icon platform-linux" aria-hidden="true">
+              <i></i><b></b>
+            </div>
+            <div>
+              <p class="platform-label">LINUX</p>
+              <h3>Linux x86_64</h3>
+              <p class="platform-meta">Debian / Ubuntu 或通用包</p>
+            </div>
+            <div class="download-pair">
+              <a
+                class="download-link download-link-outline"
+                data-asset="linux-deb"
+                href="https://github.com/BrainLeech198/lan_chat/releases/latest"
+                >下载 .deb <span aria-hidden="true">↓</span></a
+              ><a
+                class="text-download"
+                data-asset="linux-tar"
+                href="https://github.com/BrainLeech198/lan_chat/releases/latest"
+                >.tar.gz</a
+              >
+            </div>
+            <p class="download-footnote">选择适合你的安装方式</p>
+          </article>
+          <article class="download-card">
+            <div class="platform-icon platform-macos" aria-hidden="true">
+              <i></i><b></b>
+            </div>
+            <div>
+              <p class="platform-label">MACOS</p>
+              <h3>macOS</h3>
+              <p class="platform-meta">Apple Silicon · ARM64</p>
+            </div>
+            <a
+              class="download-link download-link-outline"
+              data-asset="macos"
+              href="https://github.com/BrainLeech198/lan_chat/releases/latest"
+              >下载 macOS 版 <span aria-hidden="true">↓</span></a
+            >
+            <p class="download-footnote">DMG 磁盘映像</p>
+          </article>
+        </div>
+        <p class="release-history">
+          需要旧版本、校验文件或查看每次更新内容？<a
+            href="https://github.com/BrainLeech198/lan_chat/releases"
+            target="_blank"
+            rel="noreferrer"
+            >前往 GitHub Releases <span aria-hidden="true">↗</span></a
+          >
+        </p>
+      </section>
+
+      <section class="faq-section" id="faq">
+        <div class="section-wrap faq-layout">
+          <div class="section-heading">
+            <p class="eyebrow eyebrow-dark">常见问题</p>
+            <h2>第一次使用？<br />从这里开始。</h2>
+            <a
+              class="faq-doc-link"
+              href="https://github.com/BrainLeech198/lan_chat/blob/main/README.md"
+              target="_blank"
+              rel="noreferrer"
+              >打开项目说明 ↗</a
+            >
+          </div>
+          <div class="faq-list">
+            <details open>
+              <summary>我需要在哪些设备上安装软件？<span></span></summary>
+              <p>
+                只需在负责运行聊天室的设备上安装并启动 LAN
+                Chat。其他加入者用手机或电脑浏览器打开主机显示的链接即可。
+              </p>
+            </details>
+            <details>
+              <summary>聊天内容会上传到云端吗？<span></span></summary>
+              <p>
+                LAN Chat
+                没有云端中转服务。消息和附件由运行服务的主机保存，通过局域网供成员访问。主机目录和备份应由主机所有者自行保管。
+              </p>
+            </details>
+            <details>
+              <summary>为什么同一个 Wi‑Fi 下打不开链接？<span></span></summary>
+              <p>
+                请确认主机仍在运行服务、访客设备没有 Wi‑Fi
+                隔离，并检查系统防火墙是否允许 LAN Chat
+                接受局域网连接。默认端口为 TCP 8765。
+              </p>
+            </details>
+            <details>
+              <summary>可以发哪些文件？<span></span></summary>
+              <p>
+                可以发送图片和普通文件，一次最多 10 个文件、每个不超过 1
+                GiB。图片保留原始字节，不做压缩；当前不支持断点续传。
+              </p>
+            </details>
+            <details>
+              <summary>
+                Android APK 安装后能直接收到以后更新吗？<span></span>
+              </summary>
+              <p>
+                当前 APK
+                使用调试签名，适合侧载体验。它不是正式长期分发签名；固定发布签名尚未配置，之后变更签名时可能需要先卸载旧包再安装新版。
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-main">
+        <a class="brand brand-footer" href="#top"
+          ><span class="brand-mark" aria-hidden="true"
+            ><i></i><i></i><i></i></span
+          ><span>LAN <b>Chat</b></span></a
+        >
+        <p>一台设备启动，同一局域网里的大家一起聊天。</p>
+        <div class="footer-links">
+          <a
+            href="https://github.com/BrainLeech198/lan_chat"
+            target="_blank"
+            rel="noreferrer"
+            >GitHub 源码 ↗</a
+          ><a
+            href="https://github.com/BrainLeech198/lan_chat/releases/latest"
+            target="_blank"
+            rel="noreferrer"
+            >所有版本 ↗</a
+          ><a
+            href="https://github.com/BrainLeech198/lan_chat/blob/main/docs/release-versioning.md"
+            target="_blank"
+            rel="noreferrer"
+            >发布规范 ↗</a
+          >
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>LAN Chat <span id="footer-version">v0.1.1</span></span
+        ><span>项目代码托管于 GitHub</span>
+      </div>
+    </footer>
+  </body>
+</html>
