@@ -13,6 +13,7 @@ a = Analysis(
     datas=[
         (str(root / "web"), "web"),
         (str(root / "lan_chat" / "admin.html"), "lan_chat"),
+        (str(root / "assets" / "app-icon-512.png"), "assets"),
     ],
     hiddenimports=[
         "uvicorn.logging",
@@ -29,6 +30,12 @@ a = Analysis(
     noarchive=False,
 )
 pyz = PYZ(a.pure)
+app_icon = None
+if sys.platform == "win32":
+    app_icon = str(root / "assets" / "app-icon.ico")
+elif sys.platform == "darwin":
+    app_icon = str(root / "dist" / "LANChat.icns")
+
 exe = EXE(
     pyz,
     a.scripts,
@@ -36,6 +43,7 @@ exe = EXE(
     a.datas,
     [],
     name="LANChat",
+    icon=app_icon,
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -48,6 +56,7 @@ if sys.platform == "darwin":
     app = BUNDLE(
         exe,
         name="LANChat.app",
+        icon=app_icon,
         bundle_identifier="org.brainleech.lanchat",
         info_plist={"CFBundleShortVersionString": __version__, "CFBundleVersion": __version__},
     )

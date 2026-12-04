@@ -8,16 +8,18 @@ import os
 import re
 import socket
 import subprocess
+import sys
 import threading
 import tkinter as tk
 import urllib.error
 import urllib.request
 import webbrowser
+from pathlib import Path
 from tkinter import ttk
 
 import qrcode
 import uvicorn
-from PIL import ImageTk
+from PIL import Image, ImageTk
 
 from lan_chat.server import create_app
 from lan_chat.version import GITHUB_REPOSITORY, __version__
@@ -25,6 +27,12 @@ from lan_chat.version import GITHUB_REPOSITORY, __version__
 
 PORT = 8765
 PRIVATE_NETWORKS = tuple(map(ipaddress.ip_network, ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")))
+
+
+def asset_path(relative_path: str) -> Path:
+    """Resolve a bundled asset both from source and a PyInstaller build."""
+    bundle_root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    return bundle_root / relative_path
 
 
 def is_private_lan_ip(address: str) -> bool:
@@ -78,6 +86,9 @@ class ChatController:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
         self.root.title(f"局域网聊天室 {__version__}")
+        icon = Image.open(asset_path("assets/app-icon-512.png")).convert("RGBA")
+        self._window_icon = ImageTk.PhotoImage(icon.resize((64, 64), Image.Resampling.LANCZOS))
+        root.iconphoto(True, self._window_icon)
         self.root.geometry("520x420")
         self.root.resizable(False, False)
         self.server: uvicorn.Server | None = None

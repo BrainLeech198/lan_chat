@@ -16,6 +16,7 @@ cp "$project_root/android/app/main.py" "$stage/main.py"
 cp "$project_root/android/service/main.py" "$stage/service/main.py"
 cp -R "$project_root/lan_chat" "$stage/lan_chat"
 cp -R "$project_root/web" "$stage/web"
+cp -R "$project_root/assets" "$stage/assets"
 sed "s/@VERSION@/$version/" "$project_root/android/buildozer.spec" > "$stage/buildozer.spec"
 
 cd "$stage"

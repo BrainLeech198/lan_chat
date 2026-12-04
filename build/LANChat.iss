@@ -15,6 +15,7 @@ DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 OutputDir=..\dist
 OutputBaseFilename=LANChat-{#AppVersion}-Setup-x64
+SetupIconFile=..\assets\app-icon.ico
 ArchitecturesInstallIn64BitMode=x64
 PrivilegesRequired=lowest
 UninstallDisplayIcon={app}\{#AppExeName}

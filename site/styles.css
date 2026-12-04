@@ -64,29 +64,11 @@ a {
   font-weight: 700;
 }
 .brand-mark {
-  width: 27px;
-  height: 24px;
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  position: relative;
-}
-.brand-mark i {
   display: block;
-  width: 6px;
-  border-radius: 6px;
-  background: var(--cyan);
-  transform: skewY(-28deg);
-  box-shadow: 0 0 13px #58d8dd55;
-}
-.brand-mark i:nth-child(1) {
-  height: 11px;
-}
-.brand-mark i:nth-child(2) {
-  height: 20px;
-}
-.brand-mark i:nth-child(3) {
-  height: 15px;
+  width: 27px;
+  height: 27px;
+  flex: none;
+  border-radius: 7px;
 }
 .site-header nav {
   display: flex;

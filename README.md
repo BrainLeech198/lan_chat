@@ -20,12 +20,16 @@ py -m venv .venv
 
 - Windows 本机可运行 `powershell -ExecutionPolicy Bypass -File build/build_windows.ps1`，生成 `dist/LANChat-<版本>-Setup-x64.exe`。构建需要 Python 和 Inno Setup 6。
 - Linux 和 macOS 安装包由 GitHub Actions 在推送 `v<版本号>` 标签后构建，并附加到 GitHub Release。Linux 提供 `.deb` 和 `.tar.gz`，macOS 提供 `.dmg`。
-- 唯一版本号在 `lan_chat/version.py`。发布标签必须与该版本一致，例如 `__version__ = "0.1.1"` 对应标签 `v0.1.1`。
+- 唯一版本号在 `lan_chat/version.py`。发布标签必须与该版本一致，例如 `__version__ = "0.1.2"` 对应标签 `v0.1.2`。
 - 版本递增、平台包命名和发布检查流程见[发布版本规范](docs/release-versioning.md)。
 - 桌面管理窗口启动时会检查 GitHub 最新 Release；有新版时点击提示可打开下载页。离线或仓库尚无 Release 时，聊天室照常使用。
 - 安装版把聊天记录和附件保存在操作系统的用户数据目录；源码运行时仍使用项目根目录的 `data/`。
 
 Android 使用独立的 Kivy 手机管理页和前台服务器服务，通过 Wi-Fi 地址/二维码启动同一聊天后端。APK 由 Android 构建流程生成；当前版本为便于侧载的调试签名包，更新为正式长期分发前需配置固定的 Android 发布签名密钥。
+
+## 品牌图标
+
+应用图标沿用官网的青色信号柱标记。主图为 `site/assets/lan-chat-icon.svg`；调整主图后运行 `python build/generate_icons.py` 更新 PNG 和 Windows ICO，再将生成文件一并提交。Windows EXE、macOS 应用、Android APK、Linux 桌面启动器和管理窗口都从这组资源取图。
 
 ## 当前能力
 

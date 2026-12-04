@@ -6,6 +6,7 @@ version = @VERSION@
 source.dir = .
 source.include_exts = py,kv,html,css,js,json,txt,png,jpg
 source.exclude_dirs = .git, .buildozer, bin, __pycache__
+icon.filename = %(source.dir)s/assets/app-icon-512.png
 requirements = python3,kivy,fastapi,uvicorn,pydantic-core,python-multipart,qrcode,pillow,websockets,pyjnius,openssl,certifi
 services = lanserver:service/main.py:foreground:sticky:foregroundServiceType=connectedDevice
 orientation = portrait
