@@ -9,6 +9,8 @@
       assets.find((asset) => /-Setup-x64\.exe$/i.test(asset.name)),
     android: (assets) =>
       assets.find((asset) => /-android-arm64\.apk$/i.test(asset.name)),
+    "android-x86_64": (assets) =>
+      assets.find((asset) => /-android-x86_64\.apk$/i.test(asset.name)),
     "linux-deb": (assets) =>
       assets.find((asset) => /-linux-amd64\.deb$/i.test(asset.name)),
     "linux-tar": (assets) =>
