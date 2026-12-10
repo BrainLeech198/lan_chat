@@ -1217,6 +1217,16 @@ a {
   color: #8e9aa4;
   font-size: 9px;
 }
+.download-status {
+  margin: 14px 0 0;
+  color: #9a552f;
+  font-size: 12px;
+}
+.download-status a {
+  color: #247f87;
+  font-weight: 700;
+  text-decoration: underline;
+}
 .download-pair {
   margin-top: auto;
   width: 100%;

@@ -1,6 +1,5 @@
 (() => {
   const repository = "BrainLeech198/lan_chat";
-  const releasesPage = `https://github.com/${repository}/releases/latest`;
   const versionNodes = [
     document.querySelector("#latest-version"),
     document.querySelector("#footer-version"),
@@ -18,29 +17,75 @@
       assets.find((asset) => /-macos-arm64\.dmg$/i.test(asset.name)),
   };
 
-  document.querySelectorAll("[data-asset]").forEach((link) => {
-    link.href = releasesPage;
-  });
-
-  fetch(`https://api.github.com/repos/${repository}/releases/latest`, {
-    headers: { Accept: "application/vnd.github+json" },
-  })
+  const downloadLinks = [...document.querySelectorAll("[data-asset]")];
+  const downloadStatus = document.querySelector("#download-status");
+  const latestRelease = fetch(
+    `https://api.github.com/repos/${repository}/releases/latest`,
+    {
+      headers: { Accept: "application/vnd.github+json" },
+    },
+  )
     .then((response) => {
       if (!response.ok) throw new Error("GitHub release lookup failed");
       return response.json();
     })
     .then((release) => {
-      if (!release.tag_name || !Array.isArray(release.assets)) return;
+      if (!release.tag_name || !Array.isArray(release.assets)) {
+        throw new Error("Latest release has no downloadable assets");
+      }
       versionNodes.forEach((node) => {
         if (node) node.textContent = release.tag_name;
       });
-      document.querySelectorAll("[data-asset]").forEach((link) => {
-        const findAsset = assetsByPlatform[link.dataset.asset];
-        const asset = findAsset?.(release.assets);
-        if (asset?.browser_download_url) link.href = asset.browser_download_url;
+      return release;
+    });
+
+  function assetUrl(link, release) {
+    const findAsset = assetsByPlatform[link.dataset.asset];
+    const asset = findAsset?.(release.assets);
+    if (!asset?.browser_download_url) {
+      throw new Error(`No release asset for ${link.dataset.asset}`);
+    }
+    return asset.browser_download_url;
+  }
+
+  function showDownloadError() {
+    if (downloadStatus) downloadStatus.hidden = false;
+  }
+
+  downloadLinks.forEach((link) => {
+    link.addEventListener("click", async (event) => {
+      if (link.dataset.downloadUrl) return;
+      event.preventDefault();
+      if (link.dataset.pending === "true") return;
+
+      link.dataset.pending = "true";
+      link.setAttribute("aria-busy", "true");
+      try {
+        const release = await latestRelease;
+        const url = assetUrl(link, release);
+        link.href = url;
+        link.dataset.downloadUrl = url;
+        window.location.assign(url);
+      } catch {
+        showDownloadError();
+      } finally {
+        delete link.dataset.pending;
+        link.removeAttribute("aria-busy");
+      }
+    });
+  });
+
+  latestRelease
+    .then((release) => {
+      downloadLinks.forEach((link) => {
+        try {
+          const url = assetUrl(link, release);
+          link.href = url;
+          link.dataset.downloadUrl = url;
+        } catch {
+          showDownloadError();
+        }
       });
     })
-    .catch(() => {
-      // Direct links remain on the latest-release page if API access is unavailable.
-    });
+    .catch(showDownloadError);
 })();
