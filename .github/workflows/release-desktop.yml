@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: New release tag matching lan_chat/version.py, such as v0.2.0
+        description: New release tag matching lan_chat/version.py, such as v0.2.1
         required: true
         type: string
 
