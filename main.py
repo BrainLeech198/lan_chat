@@ -15,12 +15,13 @@ import urllib.error
 import urllib.request
 import webbrowser
 from pathlib import Path
-from tkinter import ttk
+from tkinter import messagebox, ttk
 
 import qrcode
 import uvicorn
 from PIL import Image, ImageTk
 
+from lan_chat import storage
 from lan_chat.server import create_app
 from lan_chat.version import GITHUB_REPOSITORY, __version__
 
@@ -89,7 +90,7 @@ class ChatController:
         icon = Image.open(asset_path("assets/app-icon-512.png")).convert("RGBA")
         self._window_icon = ImageTk.PhotoImage(icon.resize((64, 64), Image.Resampling.LANCZOS))
         root.iconphoto(True, self._window_icon)
-        self.root.geometry("520x420")
+        self.root.geometry("520x480")
         self.root.resizable(False, False)
         self.server: uvicorn.Server | None = None
         self.server_thread: threading.Thread | None = None
@@ -129,6 +130,18 @@ class ChatController:
         self.open_button.pack(side="left")
         self.history_button = ttk.Button(buttons, text="管理聊天历史", command=self.open_history, state="disabled")
         self.history_button.pack(side="left", padx=(8, 0))
+
+        data_row = ttk.Frame(frame)
+        data_row.pack(fill="x", pady=(12, 0))
+        ttk.Label(data_row, text="数据文件夹：").pack(side="left")
+        self.data_dir_var = tk.StringVar(value=str(storage.DATA_DIR))
+        ttk.Entry(data_row, textvariable=self.data_dir_var, state="readonly").pack(
+            side="left", fill="x", expand=True
+        )
+        ttk.Button(data_row, text="打开文件夹", command=self.open_data_folder).pack(side="left", padx=(8, 0))
+        ttk.Label(frame, text="聊天记录：chat.sqlite3　附件：uploads", foreground="#555555").pack(
+            anchor="w", pady=(3, 0)
+        )
 
         ttk.Label(
             frame,
@@ -204,6 +217,19 @@ class ChatController:
     def open_history(self) -> None:
         if self.server and self.server.started:
             webbrowser.open(f"http://127.0.0.1:{PORT}/admin")
+
+    def open_data_folder(self) -> None:
+        data_dir = storage.DATA_DIR
+        try:
+            data_dir.mkdir(parents=True, exist_ok=True)
+            if sys.platform == "win32":
+                os.startfile(str(data_dir))
+            elif sys.platform == "darwin":
+                subprocess.Popen(["open", str(data_dir)])
+            else:
+                subprocess.Popen(["xdg-open", str(data_dir)])
+        except OSError as error:
+            messagebox.showerror("无法打开数据文件夹", f"{data_dir}\n\n{error}")
 
     def update_qr(self) -> None:
         qr_image = qrcode.make(self.url).get_image().resize((142, 142))

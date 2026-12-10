@@ -79,6 +79,17 @@ class LANChatAndroidApp(App):
             help_text = "未检测到 Wi-Fi 地址。请连接 Wi-Fi 后重新打开本应用。"
         layout.add_widget(Label(text=help_text, size_hint_y=None, height=dp(44), halign="center"))
 
+        data_label = Label(
+            text=f"数据文件夹（应用私有，普通文件管理器不可直接访问）：\n{self.user_data_dir}",
+            size_hint_y=None,
+            height=dp(54),
+            font_size="11sp",
+            halign="left",
+            valign="middle",
+        )
+        data_label.bind(width=lambda label, width: setattr(label, "text_size", (width, None)))
+        layout.add_widget(data_label)
+
         buttons = BoxLayout(size_hint_y=None, height=dp(48), spacing=dp(8))
         self.start_button = Button(text="启动聊天室", on_release=self.start_server)
         self.stop_button = Button(text="停止服务", on_release=self.stop_server, disabled=True)
