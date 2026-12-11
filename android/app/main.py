@@ -11,6 +11,7 @@ import time
 import urllib.error
 import urllib.request
 import urllib.request
+from pathlib import Path
 
 import qrcode
 from android import AndroidService
@@ -19,6 +20,7 @@ from kivy.app import App
 from kivy.clock import Clock
 from kivy.core.clipboard import Clipboard
 from kivy.core.image import Image as CoreImage
+from kivy.core.text import LabelBase
 from kivy.metrics import dp
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.button import Button
@@ -30,6 +32,11 @@ from lan_chat.version import GITHUB_REPOSITORY, __version__
 
 
 PORT = 8765
+APP_FONT = "NotoSansSC"
+LabelBase.register(
+    name=APP_FONT,
+    fn_regular=str(Path(__file__).resolve().parent / "assets" / "fonts" / "NotoSansSC-Regular.otf"),
+)
 
 
 def wifi_ipv4() -> str | None:
@@ -62,13 +69,13 @@ class LANChatAndroidApp(App):
         self.start_requested_at = None
 
         layout = BoxLayout(orientation="vertical", padding=dp(22), spacing=dp(10))
-        layout.add_widget(Label(text="局域网聊天室", font_size="24sp", size_hint_y=None, height=dp(42)))
-        self.update_label = Label(text=f"版本 v{__version__} · 正在检查更新…", size_hint_y=None, height=dp(24))
+        layout.add_widget(Label(text="局域网聊天室", font_name=APP_FONT, font_size="24sp", size_hint_y=None, height=dp(42)))
+        self.update_label = Label(text=f"版本 v{__version__} · 正在检查更新…", font_name=APP_FONT, size_hint_y=None, height=dp(24))
         layout.add_widget(self.update_label)
-        self.status = Label(text="服务尚未启动", size_hint_y=None, height=dp(32))
+        self.status = Label(text="服务尚未启动", font_name=APP_FONT, size_hint_y=None, height=dp(32))
         layout.add_widget(self.status)
 
-        self.url_input = TextInput(text=self.chat_url, readonly=True, multiline=False, size_hint_y=None, height=dp(44))
+        self.url_input = TextInput(text=self.chat_url, font_name=APP_FONT, readonly=True, multiline=False, size_hint_y=None, height=dp(44))
         layout.add_widget(self.url_input)
         self.qr_image = Image(size_hint=(1, 1))
         layout.add_widget(self.qr_image)
@@ -77,10 +84,11 @@ class LANChatAndroidApp(App):
         help_text = "手机和其他设备连接同一 Wi-Fi 后，扫码或复制链接加入。"
         if not self.address:
             help_text = "未检测到 Wi-Fi 地址。请连接 Wi-Fi 后重新打开本应用。"
-        layout.add_widget(Label(text=help_text, size_hint_y=None, height=dp(44), halign="center"))
+        layout.add_widget(Label(text=help_text, font_name=APP_FONT, size_hint_y=None, height=dp(44), halign="center"))
 
         data_label = Label(
             text=f"数据文件夹（应用私有，普通文件管理器不可直接访问）：\n{self.user_data_dir}",
+            font_name=APP_FONT,
             size_hint_y=None,
             height=dp(54),
             font_size="11sp",
@@ -91,13 +99,13 @@ class LANChatAndroidApp(App):
         layout.add_widget(data_label)
 
         buttons = BoxLayout(size_hint_y=None, height=dp(48), spacing=dp(8))
-        self.start_button = Button(text="启动聊天室", on_release=self.start_server)
-        self.stop_button = Button(text="停止服务", on_release=self.stop_server, disabled=True)
+        self.start_button = Button(text="启动聊天室", font_name=APP_FONT, on_release=self.start_server)
+        self.stop_button = Button(text="停止服务", font_name=APP_FONT, on_release=self.stop_server, disabled=True)
         buttons.add_widget(self.start_button)
         buttons.add_widget(self.stop_button)
         layout.add_widget(buttons)
 
-        copy_button = Button(text="复制加入链接", size_hint_y=None, height=dp(44), on_release=self.copy_url)
+        copy_button = Button(text="复制加入链接", font_name=APP_FONT, size_hint_y=None, height=dp(44), on_release=self.copy_url)
         layout.add_widget(copy_button)
         self.poll_event = Clock.schedule_interval(self.refresh_server_status, 2)
         threading.Thread(target=self.check_latest_version, name="android-version-check", daemon=True).start()
@@ -117,12 +125,12 @@ class LANChatAndroidApp(App):
             latest = tuple(map(int, tag.split(".")))
             current = tuple(map(int, __version__.split(".")))
             if latest > current:
-                Clock.schedule_once(lambda _dt: self.update_label.configure(text=f"发现新版 v{tag}，点此打开下载页"))
+                Clock.schedule_once(lambda _dt: setattr(self.update_label, "text", f"发现新版 v{tag}，点此打开下载页"))
                 Clock.schedule_once(lambda _dt: self.update_label.bind(on_touch_down=self.open_latest_release))
             else:
-                Clock.schedule_once(lambda _dt: self.update_label.configure(text=f"当前版本 v{__version__} 已是最新版"))
+                Clock.schedule_once(lambda _dt: setattr(self.update_label, "text", f"当前版本 v{__version__} 已是最新版"))
         except (OSError, urllib.error.URLError, urllib.error.HTTPError, json.JSONDecodeError, ValueError):
-            Clock.schedule_once(lambda _dt: self.update_label.configure(text=f"版本 v{__version__}"))
+            Clock.schedule_once(lambda _dt: setattr(self.update_label, "text", f"版本 v{__version__}"))
 
     def open_latest_release(self, _widget, touch):
         if self.update_label.collide_point(*touch.pos):
