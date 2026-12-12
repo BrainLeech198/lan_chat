@@ -24,6 +24,7 @@ from starlette.requests import ClientDisconnect
 
 from . import storage
 from .paths import resource_path
+from .version import __version__
 
 
 WEB_DIR = resource_path("web")
@@ -110,6 +111,12 @@ class Presence:
         if sockets:
             await asyncio.gather(*(socket.send_json(payload) for socket in sockets), return_exceptions=True)
 
+    async def disconnect(self, user_id: str) -> None:
+        async with self.lock:
+            sockets = list(self.connections.pop(user_id, ()))
+        if sockets:
+            await asyncio.gather(*(socket.close(code=1008, reason="身份已由本机管理员撤销") for socket in sockets), return_exceptions=True)
+
 
 def needs_nickname(user: dict[str, str]) -> bool:
     return user["name"] == f"设备-{user['id'].replace('-', '')[:6].upper()}"
@@ -163,6 +170,75 @@ def create_app() -> FastAPI:
         require_local_admin(request)
         return storage.search_messages(q.strip()[:200], max(1, min(limit, 500)), before_id)
 
+    @app.get("/api/admin/overview")
+    async def admin_overview(request: Request) -> dict[str, Any]:
+        require_local_admin(request)
+        stats = storage.admin_stats()
+        stats["online"] = len(await presence.online())
+        stats["database_bytes"] = storage.DB_PATH.stat().st_size if storage.DB_PATH.exists() else 0
+        files = [path for path in storage.UPLOAD_DIR.iterdir() if path.is_file()]
+        stats["upload_directory_bytes"] = sum(path.stat().st_size for path in files)
+        stats["orphan_files"] = len(storage.orphan_file_ids())
+        return stats
+
+    @app.get("/api/admin/users")
+    async def admin_users(request: Request, q: str = "", limit: int = 500) -> list[dict[str, Any]]:
+        require_local_admin(request)
+        users = storage.search_users(q.strip()[:200], max(1, min(limit, 1000)))
+        online_ids = {user["id"] for user in await presence.online()}
+        return [{**user, "online": user["id"] in online_ids} for user in users]
+
+    @app.patch("/api/admin/users/{user_id}")
+    async def admin_rename_user(user_id: str, request: Request) -> dict[str, str]:
+        require_local_admin(request, mutation=True)
+        if not re.fullmatch(r"[0-9a-fA-F-]{36}", user_id):
+            raise HTTPException(status_code=400, detail="成员身份编号无效")
+        payload = await request.json()
+        nickname = payload.get("nickname") if isinstance(payload, dict) else None
+        name = nickname.strip() if isinstance(nickname, str) else ""
+        if not re.fullmatch(r"[\w-]{1,20}", name) or re.fullmatch(r"设备-[0-9A-Fa-f]{6}", name):
+            raise HTTPException(status_code=400, detail="请输入 1–20 个文字、数字、下划线或连字符，不使用系统设备名格式")
+        online_names = {member["name"] for member in await presence.online() if member["id"] != user_id}
+        if name in online_names:
+            raise HTTPException(status_code=409, detail="这个昵称正在被在线成员使用，请换一个")
+        if not storage.rename_user(user_id, name):
+            raise HTTPException(status_code=404, detail="成员身份不存在")
+        await presence.broadcast({"type": "presence", "users": await presence.online()})
+        return {"id": user_id, "name": name}
+
+    @app.delete("/api/admin/users/{user_id}")
+    async def admin_delete_user(user_id: str, request: Request) -> dict[str, str]:
+        require_local_admin(request, mutation=True)
+        if not re.fullmatch(r"[0-9a-fA-F-]{36}", user_id):
+            raise HTTPException(status_code=400, detail="成员身份编号无效")
+        if not storage.delete_user(user_id):
+            raise HTTPException(status_code=404, detail="成员身份不存在")
+        await presence.disconnect(user_id)
+        await presence.broadcast({"type": "presence", "users": await presence.online()})
+        return {"deleted_id": user_id}
+
+    @app.get("/api/admin/files")
+    async def admin_files(request: Request, q: str = "", limit: int = 500) -> list[dict[str, Any]]:
+        require_local_admin(request)
+        return storage.search_files(q.strip()[:200], max(1, min(limit, 1000)))
+
+    @app.delete("/api/admin/files/{file_id}")
+    async def admin_delete_file(file_id: str, request: Request) -> dict[str, Any]:
+        require_local_admin(request, mutation=True)
+        if not STORED_FILE_ID.fullmatch(file_id):
+            raise HTTPException(status_code=400, detail="文件编号无效")
+        deleted_ids, file_ids = storage.delete_file_messages(file_id)
+        remove_uploads(file_ids)
+        await presence.broadcast({"type": "messages_deleted", "ids": deleted_ids})
+        return {"deleted_ids": deleted_ids}
+
+    @app.delete("/api/admin/orphan-files")
+    async def admin_cleanup_orphan_files(request: Request) -> dict[str, int]:
+        require_local_admin(request, mutation=True)
+        file_ids = storage.orphan_file_ids()
+        remove_uploads(file_ids)
+        return {"deleted_files": len(file_ids)}
+
     @app.get("/api/admin/export")
     async def export_history(request: Request) -> FileResponse:
         require_local_admin(request)
@@ -174,6 +250,8 @@ def create_app() -> FastAPI:
         try:
             with zipfile.ZipFile(export_path, "w", compression=zipfile.ZIP_STORED) as archive:
                 archive.writestr("messages.json", json.dumps(messages, ensure_ascii=False, indent=2))
+                archive.writestr("members.json", json.dumps(storage.search_users("", 100000), ensure_ascii=False, indent=2))
+                archive.writestr("manifest.json", json.dumps({"format_version": 1, "application_version": __version__, "stats": storage.admin_stats()}, ensure_ascii=False, indent=2))
                 included: set[str] = set()
                 for message in messages:
                     file_id = message.get("file_id")

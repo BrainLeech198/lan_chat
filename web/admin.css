@@ -2,6 +2,20 @@
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; }
 .admin-layout { width: min(1100px, 100%); margin: auto; padding: 28px 20px 48px; }
+.tabs { display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid #d9dfe7; }
+.tab { padding: 10px 15px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #566477; font: inherit; cursor: pointer; }
+.tab.active { border-bottom-color: #2879d0; color: #2167b3; font-weight: 600; }
+.panel { display: none; }
+.panel.active { display: block; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
+.stat, .info-card { padding: 16px; border: 1px solid #e1e5eb; border-radius: 12px; background: #fff; }
+.stat strong { display: block; margin-bottom: 5px; font-size: 23px; }
+.stat span, .muted { color: #747f8e; font-size: 13px; }
+.info-card { margin: 14px 0; }
+.info-card h2 { margin: 0 0 8px; font-size: 16px; }
+.info-card p { color: #566477; font-size: 13px; line-height: 1.6; }
+.inline-input { width: 140px; padding: 7px; border: 1px solid #d9dfe7; border-radius: 6px; font: inherit; }
+.small-button { margin: 2px; padding: 6px 8px; font-size: 12px; }
 .admin-header { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 22px; }
 .back-link { color: #4276aa; text-decoration: none; font-size: 13px; }
 h1 { margin: 8px 0 4px; font-size: 25px; }
@@ -31,4 +45,6 @@ th, td { padding: 11px 12px; border-bottom: 1px solid #edf0f3; text-align: left;
   .toolbar input { flex-basis: 100%; }
   .time-cell { width: auto; white-space: normal; }
   th, td { padding: 9px 7px; }
+  .tabs { overflow-x: auto; }
+  .tab { padding-inline: 10px; white-space: nowrap; }
 }

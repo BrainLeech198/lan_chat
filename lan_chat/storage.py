@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from .paths import data_path
+
+STORED_FILE_ID = re.compile(r"^[a-f0-9]{32}(?:\.[a-z0-9]{1,16})?$")
 
 DATA_DIR = data_path()
 UPLOAD_DIR = DATA_DIR / "uploads"
@@ -75,6 +78,69 @@ def get_user(user_id: str) -> dict[str, str] | None:
     with connect() as db:
         row = db.execute("SELECT id, name FROM users WHERE id = ?", (user_id,)).fetchone()
     return dict(row) if row else None
+
+
+def search_users(query: str = "", limit: int = 500) -> list[dict[str, Any]]:
+    pattern = f"%{query}%"
+    with connect() as db:
+        rows = db.execute(
+            """SELECT u.id, u.name, u.created_at,
+                      COUNT(DISTINCT m.id) AS message_count,
+                      MAX(m.created_at) AS last_message_at
+               FROM users u LEFT JOIN messages m ON m.sender_id = u.id
+               WHERE u.name LIKE ? OR u.id LIKE ?
+               GROUP BY u.id ORDER BY COALESCE(MAX(m.created_at), u.created_at) DESC LIMIT ?""",
+            (pattern, pattern, limit),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def rename_user(user_id: str, name: str) -> bool:
+    with connect() as db:
+        cursor = db.execute("UPDATE users SET name = ? WHERE id = ?", (name, user_id))
+        return cursor.rowcount > 0
+
+
+def delete_user(user_id: str) -> bool:
+    with connect() as db:
+        cursor = db.execute("DELETE FROM users WHERE id = ?", (user_id,))
+        return cursor.rowcount > 0
+
+
+def search_files(query: str = "", limit: int = 500) -> list[dict[str, Any]]:
+    pattern = f"%{query}%"
+    with connect() as db:
+        rows = db.execute(
+            """SELECT m.file_id, MAX(m.file_name) AS file_name, MAX(m.file_type) AS file_type,
+                      MAX(m.file_size) AS file_size, MAX(m.sender_name) AS sender_name,
+                      COUNT(*) AS message_count, MAX(m.created_at) AS created_at
+               FROM messages m WHERE m.file_id IS NOT NULL
+                 AND (m.file_name LIKE ? OR m.sender_name LIKE ? OR m.file_id LIKE ?)
+               GROUP BY m.file_id ORDER BY MAX(m.created_at) DESC LIMIT ?""",
+            (pattern, pattern, pattern, limit),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def delete_file_messages(file_id: str) -> tuple[list[int], list[str]]:
+    with connect() as db:
+        ids = [row["id"] for row in db.execute("SELECT id FROM messages WHERE file_id = ?", (file_id,))]
+    return delete_messages(ids)
+
+
+def admin_stats() -> dict[str, int]:
+    with connect() as db:
+        messages = db.execute("SELECT COUNT(*) FROM messages").fetchone()[0]
+        users = db.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+        files = db.execute("SELECT COUNT(DISTINCT file_id) FROM messages WHERE file_id IS NOT NULL").fetchone()[0]
+        bytes_used = db.execute("SELECT COALESCE(SUM(file_size), 0) FROM (SELECT file_id, MAX(file_size) file_size FROM messages WHERE file_id IS NOT NULL GROUP BY file_id)").fetchone()[0]
+    return {"messages": messages, "users": users, "files": files, "attachment_bytes": bytes_used}
+
+
+def orphan_file_ids() -> list[str]:
+    with connect() as db:
+        referenced = {row[0] for row in db.execute("SELECT DISTINCT file_id FROM messages WHERE file_id IS NOT NULL")}
+    return [path.name for path in UPLOAD_DIR.iterdir() if path.is_file() and STORED_FILE_ID.fullmatch(path.name) and path.name not in referenced]
 
 
 def save_nickname(user_id: str, name: str) -> dict[str, str]:

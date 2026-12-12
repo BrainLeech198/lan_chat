@@ -3,35 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>聊天历史管理</title>
+  <title>聊天室管理</title>
   <link rel="stylesheet" href="/assets/admin.css">
 </head>
 <body>
   <main class="admin-layout">
     <header class="admin-header">
-      <div>
-        <a class="back-link" href="/">← 返回聊天室</a>
-        <h1>聊天历史管理</h1>
-        <p>此页面只允许在运行聊天室的本机打开。</p>
-      </div>
+      <div><a class="back-link" href="/">← 返回聊天室</a><h1>聊天室管理</h1><p>仅运行聊天室的本机可以访问。数据操作会直接影响所有成员。</p></div>
       <a class="button primary" href="/api/admin/export">导出完整备份 ZIP</a>
     </header>
-    <section class="toolbar">
-      <input id="search" type="search" placeholder="搜索消息、发送者或文件名">
-      <button id="select-visible" class="button">选择当前列表</button>
-      <button id="delete-selected" class="button danger" disabled>删除所选</button>
-      <button id="clear-history" class="button danger">清空全部历史</button>
+    <nav class="tabs" aria-label="管理分类">
+      <button class="tab active" data-panel="overview">总览</button><button class="tab" data-panel="members">成员身份</button><button class="tab" data-panel="history">聊天记录</button><button class="tab" data-panel="files">附件</button>
+    </nav>
+    <section id="overview" class="panel active">
+      <div id="stats" class="stats"></div>
+      <section class="info-card"><h2>当前服务设置</h2><p>聊天室：单聊天室　·　默认端口：TCP 8765　·　单文件上限：1 GiB　·　管理员访问：仅本机回环地址</p><p>服务设置当前为固定值，没有可在线修改的配置项。</p></section>
+      <section class="info-card"><h2>数据维护</h2><p>完整备份包含成员身份、消息记录和附件。恢复需停止服务后离线替换数据库与附件，当前版本未提供在线恢复。</p><button id="clean-orphans" class="button danger">清理未引用的附件</button> <span id="cleanup-result" class="muted"></span></section>
     </section>
-    <p id="status" class="status" role="status"></p>
-    <section class="history-card">
-      <table>
-        <thead><tr><th class="check-col"></th><th>时间</th><th>发送者</th><th>内容 / 附件</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-      <button id="load-older" class="load-older" hidden>加载更早记录</button>
+    <section id="members" class="panel">
+      <div class="toolbar"><input id="member-search" type="search" placeholder="按昵称或身份编号搜索成员"><button id="refresh-members" class="button">刷新</button></div>
+      <p id="member-message" class="muted" role="status"></p>
+      <p class="muted">撤销身份会使该浏览器凭证失效并断开在线连接，保留其历史消息。改名只影响此身份今后的消息，历史消息保留原昵称。</p>
+      <div class="history-card"><table><thead><tr><th>昵称 / 身份编号</th><th>状态</th><th>消息数</th><th>最近发言</th><th>操作</th></tr></thead><tbody id="member-rows"></tbody></table></div>
+    </section>
+    <section id="history" class="panel">
+      <div class="toolbar"><input id="search" type="search" placeholder="搜索消息、发送者或文件名"><button id="select-visible" class="button">选择当前列表</button><button id="delete-selected" class="button danger" disabled>删除所选</button><button id="clear-history" class="button danger">清空全部历史</button></div>
+      <p id="status" class="status" role="status"></p>
+      <section class="history-card"><table><thead><tr><th class="check-col"></th><th>时间</th><th>发送者</th><th>内容 / 附件</th></tr></thead><tbody id="rows"></tbody></table><button id="load-older" class="load-older" hidden>加载更早记录</button></section>
+    </section>
+    <section id="files" class="panel">
+      <div class="toolbar"><input id="file-search" type="search" placeholder="按文件名、发送者或文件编号搜索"><button id="refresh-files" class="button">刷新</button></div>
+      <p class="muted">删除附件会同时删除所有引用该附件的聊天消息。孤儿附件不会出现在消息中，可在总览中清理。</p>
+      <div class="history-card"><table><thead><tr><th>文件</th><th>发送者</th><th>大小</th><th>引用数</th><th>时间</th><th>操作</th></tr></thead><tbody id="file-rows"></tbody></table></div>
     </section>
   </main>
-  <div id="toast" class="toast" role="status"></div>
   <script src="/assets/admin.js" defer></script>
 </body>
 </html>
