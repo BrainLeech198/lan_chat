@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import ipaddress
 import json
 import os
@@ -26,7 +27,26 @@ from lan_chat.server import create_app
 from lan_chat.version import GITHUB_REPOSITORY, __version__
 
 
-PORT = 8765
+DEFAULT_PORT = 8765
+
+
+def bind_port(port: int, auto: bool) -> socket.socket:
+    """Keep the port reserved until Uvicorn takes over."""
+    sock = socket.socket()
+    try:
+        try:
+            sock.bind(("0.0.0.0", port))
+        except OSError as error:
+            if not auto or error.errno not in (errno.EADDRINUSE, errno.EACCES):
+                raise
+            sock.bind(("0.0.0.0", 0))
+        return sock
+    except OSError:
+        sock.close()
+        raise
+
+
+
 PRIVATE_NETWORKS = tuple(map(ipaddress.ip_network, ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")))
 
 
@@ -90,7 +110,7 @@ class ChatController:
         icon = Image.open(asset_path("assets/app-icon-512.png")).convert("RGBA")
         self._window_icon = ImageTk.PhotoImage(icon.resize((64, 64), Image.Resampling.LANCZOS))
         root.iconphoto(True, self._window_icon)
-        self.root.geometry("520x480")
+        self.root.minsize(520, 0)
         self.root.resizable(False, False)
         self.server: uvicorn.Server | None = None
         self.server_thread: threading.Thread | None = None
@@ -102,6 +122,17 @@ class ChatController:
         ttk.Label(frame, text="局域网聊天室", font=("Microsoft YaHei UI", 17, "bold")).pack(anchor="w")
         self.update_label = ttk.Label(frame, text=f"版本 v{__version__} · 正在检查更新…")
         self.update_label.pack(anchor="w", pady=(2, 0))
+        ports = ttk.Frame(frame)
+        ports.pack(fill="x", pady=(12, 0))
+        ttk.Label(ports, text="端口").pack(side="left")
+        self.port_var = tk.StringVar(value=str(DEFAULT_PORT))
+        self.port_entry = ttk.Entry(ports, width=7, textvariable=self.port_var)
+        self.port_entry.pack(side="left", padx=8)
+        self.auto_port = tk.BooleanVar(value=True)
+        self.auto_check = ttk.Checkbutton(ports, text="占用时自动换端口", variable=self.auto_port)
+        self.auto_check.pack(side="left")
+        self.find_button = ttk.Button(ports, text="查找空闲端口", command=self.find_port)
+        self.find_button.pack(side="left", padx=8)
         ttk.Label(frame, text="在同一局域网内，用浏览器打开此链接加入：").pack(anchor="w", pady=(16, 5))
 
         url_row = ttk.Frame(frame)
@@ -114,11 +145,12 @@ class ChatController:
 
         qr_row = ttk.Frame(frame)
         qr_row.pack(fill="x", pady=(12, 0))
-        self.qr_label = ttk.Label(qr_row)
+        self.blank_qr = tk.PhotoImage(width=142, height=142)
+        self.qr_label = ttk.Label(qr_row, image=self.blank_qr)
         self.qr_label.pack(side="left", padx=(0, 14))
         ttk.Label(qr_row, text="手机可扫描二维码加入。\n请确保手机和本机连接同一局域网。", justify="left").pack(side="left")
         self.status_var = tk.StringVar(value="服务尚未启动")
-        ttk.Label(frame, textvariable=self.status_var).pack(anchor="w", pady=(16, 10))
+        ttk.Label(frame, textvariable=self.status_var, wraplength=460).pack(anchor="w", pady=(16, 10))
 
         buttons = ttk.Frame(frame)
         buttons.pack(anchor="w")
@@ -194,11 +226,7 @@ class ChatController:
 
     def set_lan_ip(self, address: str | None) -> None:
         self.lan_ip = address
-        self.url = f"http://{address or '127.0.0.1'}:{PORT}"
-        self.url_var.set(self.url)
-        self.update_qr()
-        self.copy_button.configure(state="normal")
-        self.open_button.configure(state="normal")
+        self.url_var.set("启动后显示加入链接和二维码")
         self.start_button.configure(state="normal")
         if address:
             self.status_var.set("服务尚未启动")
@@ -212,11 +240,11 @@ class ChatController:
 
     def open_local(self) -> None:
         if self.server and self.server.started:
-            webbrowser.open(f"http://127.0.0.1:{PORT}/")
+            webbrowser.open(f"http://127.0.0.1:{self.port}/")
 
     def open_history(self) -> None:
         if self.server and self.server.started:
-            webbrowser.open(f"http://127.0.0.1:{PORT}/admin")
+            webbrowser.open(f"http://127.0.0.1:{self.port}/admin")
 
     def open_data_folder(self) -> None:
         data_dir = storage.DATA_DIR
@@ -236,45 +264,79 @@ class ChatController:
         self.qr_photo = ImageTk.PhotoImage(qr_image)
         self.qr_label.configure(image=self.qr_photo)
 
+    def find_port(self) -> None:
+        try:
+            with bind_port(0, False) as sock:
+                self.port_var.set(str(sock.getsockname()[1]))
+        except OSError as error:
+            self.status_var.set(f"查找端口失败：{error}")
+
+    def lock_ports(self, locked: bool) -> None:
+        for widget in (self.port_entry, self.auto_check, self.find_button):
+            widget.configure(state="disabled" if locked else "normal")
+
     def start_server(self) -> None:
         if self.server_thread and self.server_thread.is_alive():
             return
+        value = self.port_var.get().strip()
+        if not re.fullmatch(r"[0-9]{1,5}", value) or not 1 <= int(value) <= 65535:
+            self.status_var.set("请输入 1 到 65535 之间的整数端口。")
+            return
+        self.requested_port = int(value)
         try:
+            sock = bind_port(self.requested_port, self.auto_port.get())
+        except OSError as error:
+            self.status_var.set(f"端口 {value} 不可用，请更换端口。{error}")
+            return
+        try:
+            self.port = sock.getsockname()[1]
             config = uvicorn.Config(
                 create_app(),
                 host="0.0.0.0",
-                port=PORT,
+                port=self.port,
                 log_level="warning",
                 access_log=False,
                 proxy_headers=False,
                 log_config=None,
             )
             self.server = uvicorn.Server(config)
-            self.server_thread = threading.Thread(target=self.server.run, name="lan-chat-server", daemon=True)
+            server = self.server
+
+            def run() -> None:
+                with sock:
+                    server.run(sockets=[sock])
+
+            self.server_thread = threading.Thread(target=run, name="lan-chat-server", daemon=True)
             self.server_thread.start()
-            self.start_button.configure(state="disabled")
-            self.status_var.set("正在启动服务…")
-            self.root.after(350, self.refresh_status)
         except Exception as error:
+            sock.close()
             self.server = None
             self.server_thread = None
-            self.start_button.configure(state="normal")
-            self.stop_button.configure(state="disabled")
-            self.history_button.configure(state="disabled")
             self.status_var.set(f"启动失败：{error}")
+            return
+        self.lock_ports(True)
+        self.start_button.configure(state="disabled")
+        self.status_var.set("正在启动服务…")
+        self.root.after(350, self.refresh_status)
 
     def refresh_status(self) -> None:
         if not self.server_thread or not self.server_thread.is_alive():
-            self.start_button.configure(state="normal")
-            self.stop_button.configure(state="disabled")
-            self.history_button.configure(state="disabled")
-            self.status_var.set("服务未运行。端口可能已被占用，请关闭占用程序后重试。")
+            self.finish_stop()
+            self.status_var.set("服务启动失败，请检查数据目录权限或更换端口后重试。")
             return
         if self.server and self.server.started:
-            if self.lan_ip:
-                self.status_var.set(f"服务运行中：{self.url}（同一局域网设备可访问）")
-            else:
-                self.status_var.set("服务运行中；未发现局域网网卡，仅本机可通过 127.0.0.1 访问")
+            self.port_var.set(str(self.port))
+            self.url = f"http://{self.lan_ip or '127.0.0.1'}:{self.port}"
+            self.url_var.set(self.url)
+            self.update_qr()
+            self.copy_button.configure(state="normal")
+            self.open_button.configure(state="normal")
+            status = f"服务运行中，端口 {self.port}"
+            if self.port != self.requested_port:
+                status = f"端口 {self.requested_port} 不可用，已自动切换到 {self.port}，服务运行中"
+            if not self.lan_ip:
+                status += "（未检测到局域网地址）"
+            self.status_var.set(status)
             self.stop_button.configure(state="normal")
             self.history_button.configure(state="normal")
             return
@@ -283,6 +345,10 @@ class ChatController:
     def stop_server(self) -> None:
         if self.server:
             self.server.should_exit = True
+        for button in (self.stop_button, self.copy_button, self.open_button, self.history_button):
+            button.configure(state="disabled")
+        self.url_var.set("启动后显示加入链接和二维码")
+        self.qr_label.configure(image=self.blank_qr)
         self.status_var.set("正在停止服务…")
         self.root.after(100, self.finish_stop)
 
@@ -295,7 +361,8 @@ class ChatController:
         self.start_button.configure(state="normal")
         self.stop_button.configure(state="disabled")
         self.history_button.configure(state="disabled")
-        self.status_var.set("服务已停止")
+        self.lock_ports(False)
+        self.status_var.set("服务已停止，可修改端口后重新启动")
 
     def close(self) -> None:
         if self.server:

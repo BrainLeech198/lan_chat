@@ -1,3 +1,4 @@
+document.querySelector('#current-port').textContent = location.port || (location.protocol === 'https:' ? '443' : '80');
 const rowsEl = document.querySelector('#rows');
 const searchInput = document.querySelector('#search');
 const statusEl = document.querySelector('#status');
