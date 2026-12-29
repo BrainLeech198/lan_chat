@@ -21,6 +21,7 @@ cp assets/app-icon.png "$iconset/icon_512x512@2x.png"
 iconutil -c icns "$iconset" -o dist/LANChat.icns
 
 python -m PyInstaller --noconfirm --clean build/lan_chat.spec
+dist/LANChat.app/Contents/MacOS/LANChat --self-test
 hdiutil create \
   -volname "局域网聊天室" \
   -srcfolder dist/LANChat.app \

@@ -20,6 +20,11 @@ if ($LASTEXITCODE -ne 0) {
     throw "PyInstaller build failed (exit code $LASTEXITCODE)."
 }
 
+$test = Start-Process -FilePath "$projectRoot/dist/LANChat.exe" -ArgumentList "--self-test" -WindowStyle Hidden -PassThru -Wait
+if ($test.ExitCode -ne 0) {
+    throw "Packaged LANChat connection test failed."
+}
+
 $compiler = $env:ISCC
 if (-not $compiler) {
     $compiler = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6/ISCC.exe"

@@ -4,15 +4,9 @@ on:
   push:
     tags:
       - "v*"
-  workflow_dispatch:
-    inputs:
-      release_tag:
-        description: New release tag matching lan_chat/version.py, such as v0.2.1
-        required: true
-        type: string
 
 env:
-  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+  RELEASE_TAG: ${{ github.ref_name }}
 
 permissions:
   contents: write
@@ -32,10 +26,17 @@ jobs:
           if ($env:RELEASE_TAG -ne "v$version") { throw "Tag must match lan_chat/version.py (v$version)" }
           "LAN_CHAT_VERSION=$version" >> $env:GITHUB_ENV
       - run: choco install innosetup --yes --no-progress
-      - run: python -m pip install -r requirements-build.txt
-      - run: python -m PyInstaller --noconfirm --clean build/lan_chat.spec
-      - run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:LAN_CHAT_VERSION" build/LANChat.iss'
+      - run: ./build/build_windows.ps1
         shell: pwsh
+      - name: Test Windows installation in an isolated directory
+        shell: pwsh
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP "LANChat-test"
+          $setup = "dist/LANChat-$env:LAN_CHAT_VERSION-Setup-x64.exe"
+          $install = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$target`"" -PassThru -Wait -WindowStyle Hidden
+          if ($install.ExitCode -ne 0) { throw "Installation failed" }
+          $test = Start-Process -FilePath "$target/LANChat.exe" -ArgumentList "--self-test" -PassThru -Wait -WindowStyle Hidden
+          if ($test.ExitCode -ne 0) { throw "Installed application failed connection test" }
       - uses: actions/upload-artifact@v4
         with:
           name: windows-installer
@@ -53,6 +54,8 @@ jobs:
           version="$(python -c 'from lan_chat.version import __version__; print(__version__)')"
           test "v$version" = "$RELEASE_TAG"
       - run: bash build/build_linux.sh
+      - run: npm install --no-save --no-package-lock playwright@1.57.0
+      - run: python -m build.check_browser
       - uses: actions/upload-artifact@v4
         with:
           name: linux-packages
@@ -109,13 +112,21 @@ jobs:
     needs: [windows, linux, macos, android]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: release-assets
           merge-multiple: true
+      - name: Verify six versioned packages
+        run: |
+          for suffix in Setup-x64.exe linux-amd64.deb linux-amd64.tar.gz macos-arm64.dmg android-arm64.apk android-x86_64.apk; do
+            test -s "release-assets/LANChat-${RELEASE_TAG#v}-$suffix"
+          done
+          test "$(find release-assets -type f | wc -l)" -eq 6
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_TAG }}
+          body_path: docs/release-notes.md
           generate_release_notes: true
           files: release-assets/*
           overwrite_files: false

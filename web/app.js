@@ -334,17 +334,52 @@ function askNickname() {
   });
 }
 
+async function getChatData(path) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(path, { cache: 'no-store', signal: controller.signal });
+    if (!response.ok) throw new Error(`${path} HTTP ${response.status}`);
+    return await response.json();
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function retryConnection(reason) {
+  connectionEl.textContent = reason + '，正在重连…';
+  connectionEl.classList.remove('connected');
+  clearTimeout(reconnectTimer);
+  reconnectTimer = setTimeout(connect, 2000);
+}
+
 async function connect() {
-  const response = await fetch('/api/me', { cache: 'no-store' });
-  if (!response.ok) throw new Error('无法获取聊天室身份');
-  currentUser = (await response.json()) || await askNickname();
-  identityEl.textContent = `我的身份：${currentUser.name}`;
-  const history = await fetch('/api/history').then((response) => response.json());
-  history.forEach(renderMessage);
-  renderMembers(await fetch('/api/online').then((response) => response.json()));
+  try {
+    currentUser = (await getChatData('/api/me')) || await askNickname();
+    identityEl.textContent = `我的身份：${currentUser.name}`;
+  } catch (error) {
+    console.error(error);
+    retryConnection('获取身份失败');
+    return;
+  }
+
+  // The server sends the current roster immediately after WebSocket acceptance.
+  try {
+    const history = await getChatData('/api/history');
+    history.forEach(renderMessage);
+  } catch (error) {
+    console.error(error);
+    showToast('历史消息加载不完整，可刷新重试');
+  }
 
   const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
-  socket = new WebSocket(`${scheme}://${location.host}/ws`);
+  try {
+    socket = new WebSocket(`${scheme}://${location.host}/ws`);
+  } catch (error) {
+    console.error(error);
+    retryConnection('实时连接失败');
+    return;
+  }
   socket.addEventListener('open', () => {
     connectionEl.textContent = '已连接';
     connectionEl.classList.add('connected');
@@ -365,10 +400,7 @@ async function connect() {
     if (data.type === 'error') alert(data.message);
   });
   socket.addEventListener('close', () => {
-    connectionEl.textContent = '连接中断，正在重连…';
-    connectionEl.classList.remove('connected');
-    clearTimeout(reconnectTimer);
-    reconnectTimer = setTimeout(connect, 1500);
+    retryConnection('连接中断');
   });
 }
 
@@ -485,7 +517,4 @@ fetch('/api/capabilities', { cache: 'no-store' })
   })
   .catch(() => {});
 
-connect().catch((error) => {
-  connectionEl.textContent = '无法连接到聊天室';
-  console.error(error);
-});
+connect();

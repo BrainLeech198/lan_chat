@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import errno
 import ipaddress
 import json
 import os
@@ -22,31 +21,24 @@ import qrcode
 import uvicorn
 from PIL import Image, ImageTk
 
+from lan_chat.ports import bind_port
+
+if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
+    from lan_chat.smoke import check
+    try:
+        check(bind_port)
+    except Exception:
+        if sys.stderr is not None:
+            raise
+        sys.exit(1)
+    sys.exit(0)
+
 from lan_chat import storage
 from lan_chat.server import create_app
 from lan_chat.version import GITHUB_REPOSITORY, __version__
 
 
 DEFAULT_PORT = 8765
-
-
-def bind_port(port: int, auto: bool) -> socket.socket:
-    """Keep the port reserved until Uvicorn takes over."""
-    sock = socket.socket()
-    try:
-        try:
-            sock.bind(("0.0.0.0", port))
-        except OSError as error:
-            if not auto or error.errno not in (errno.EADDRINUSE, errno.EACCES):
-                raise
-            sock.bind(("0.0.0.0", 0))
-        return sock
-    except OSError:
-        sock.close()
-        raise
-
-
-
 PRIVATE_NETWORKS = tuple(map(ipaddress.ip_network, ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")))
 
 
